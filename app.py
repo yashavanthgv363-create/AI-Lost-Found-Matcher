@@ -964,18 +964,22 @@ def login_required():
 # HOME / LOGIN
 # ==========================================
 
-@app.route("/", methods=["GET", "POST"])
+# ==========================================
+# HOME / LOGIN
+# ==========================================
+
+@app.route("/")
 def index():
+    return redirect(url_for("register"))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
 
     if request.method == "POST":
 
-        email = request.form.get(
-            "email", ""
-        ).strip().lower()
-
-        password = request.form.get(
-            "password", ""
-        )
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
 
         conn = get_db()
 
@@ -987,31 +991,18 @@ def index():
 
         conn.close()
 
-        if user and check_password_hash(
-            user["password"],
-            password
-        ):
+        if user and check_password_hash(user["password"], password):
 
             session.clear()
-
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
 
-            flash(
-                "Login successful.",
-                "success"
-            )
+            flash("Login successful.", "success")
 
-            return redirect(
-                url_for("dashboard")
-            )
+            return redirect(url_for("dashboard"))
 
-        flash(
-            "Invalid email or password.",
-            "error"
-        )
-
-        return redirect(url_for("index"))
+        flash("Invalid email or password.", "error")
+        return redirect(url_for("login"))
 
     if login_required():
         return redirect(url_for("dashboard"))
@@ -1127,8 +1118,7 @@ def register():
         finally:
             conn.close()
 
-        return redirect(url_for("index"))
-
+        return redirect(url_for("login"))
     return render_template("register.html")
 
 
