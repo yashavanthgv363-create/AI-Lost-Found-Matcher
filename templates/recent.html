@@ -1,0 +1,27 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Recent Activity</h1>
+<p>Recently reported Lost and Found items.</p>
+
+<div class="item-grid">
+    {% for item in items %}
+    <div class="item-card">
+        <img src="{{ item_image(item) }}" alt="{{ item.name }}"
+             onerror="this.src='https://placehold.co/600x400?text=Item+Image'">
+        <div class="item-content">
+            <span class="tag {{ item.item_type|lower }}">{{ item.item_type }}</span>
+            <h3>{{ item.name }}</h3>
+            <p>{{ item.description }}</p>
+            <p><strong>Location:</strong> {{ item.location }}</p>
+            <p><strong>Reported by:</strong> {{ item.username }}</p>
+            <small>{{ item.created_at }}</small>
+        </div>
+    </div>
+    {% else %}
+    <p>No recent activity.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

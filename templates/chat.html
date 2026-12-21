@@ -1,0 +1,1250 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="chat-container">
+
+    <!-- HEADER -->
+    <div class="chat-header">
+        <div>
+            <h1>Private Discussion</h1>
+            <p>Verify the item before arranging pickup.</p>
+        </div>
+
+        <a class="btn secondary" href="{{ url_for('matches') }}">
+            Back to Matches
+        </a>
+    </div>
+
+    <!-- ITEM DETAILS -->
+    <div class="chat-items">
+
+        <div class="chat-item-card">
+            <div class="item-badge
+                {% if conv.first_type|lower == 'lost' %}
+                    lost-badge
+                {% else %}
+                    found-badge
+                {% endif %}">
+                {{ conv.first_type|upper }}
+            </div>
+
+            <img
+                src="{{ item_image(conv.first_item) }}"
+                alt="{{ conv.first_name }}"
+                class="chat-item-image"
+            >
+
+            <h3>{{ conv.first_name }}</h3>
+            <p>{{ conv.first_description }}</p>
+
+            <div class="item-info">
+                <strong>Location:</strong> {{ conv.first_location }}
+            </div>
+
+            <div class="item-info">
+                <strong>Reported by:</strong> {{ conv.first_user_name }}
+            </div>
+
+            <div class="item-status">
+                <strong>Status:</strong> {{ conv.first_status }}
+            </div>
+        </div>
+
+        <div class="chat-item-card">
+            <div class="item-badge
+                {% if conv.second_type|lower == 'lost' %}
+                    lost-badge
+                {% else %}
+                    found-badge
+                {% endif %}">
+                {{ conv.second_type|upper }}
+            </div>
+
+            <img
+                src="{{ item_image(conv.second_item) }}"
+                alt="{{ conv.second_name }}"
+                class="chat-item-image"
+            >
+
+            <h3>{{ conv.second_name }}</h3>
+            <p>{{ conv.second_description }}</p>
+
+            <div class="item-info">
+                <strong>Location:</strong> {{ conv.second_location }}
+            </div>
+
+            <div class="item-info">
+                <strong>Reported by:</strong> {{ conv.second_user_name }}
+            </div>
+
+            <div class="item-status">
+                <strong>Status:</strong> {{ conv.second_status }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- OWNER VERIFICATION -->
+    {% if is_lost_found %}
+
+    <div class="verification-section">
+
+        <h2>🔐 Lost Owner Verification</h2>
+
+        <p>
+            The Finder must verify the claimant before handing over
+            the found item.
+        </p>
+
+        {% if conv.ownership_verified %}
+
+            <div class="verification-success">
+                ✓ This Lost owner has been verified.
+                Handover is now enabled.
+            </div>
+
+        {% elif is_found_owner %}
+
+            <div class="verification-info">
+                Ask the claimant for unique identifying details,
+                such as a sticker, special mark, scratch, or
+                other details that are not publicly visible.
+                Check the details before verifying ownership.
+            </div>
+
+            <form method="POST"
+                  onsubmit="return confirm('Have you checked the identifying details and verified this claimant as the genuine owner?');">
+
+                <input type="hidden"
+                       name="action"
+                       value="verify_owner">
+
+                <button type="submit" class="verify-owner-btn">
+                    ✓ Verify This Lost Owner
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="verification-info">
+                Your ownership claim is waiting for the Finder's
+                verification. Please share unique identifying
+                details through this private chat.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- REWARD DETAILS -->
+    {% if is_lost_found %}
+
+    <div class="reward-chat-section">
+
+        <h2>🎁 Reward Discussion</h2>
+
+        {% if conv.reward_type == 'fixed' and conv.reward_amount %}
+
+            <div class="fixed-reward-display">
+                <span>Fixed Reward Offered</span>
+                <strong>₹{{ conv.reward_amount }}</strong>
+            </div>
+
+            <p class="reward-description">
+                The Lost item owner has offered this fixed reward.
+            </p>
+
+        {% elif conv.reward_type == 'finder_request' %}
+
+            <div class="reward-description">
+                The Lost item owner allows the finder to request
+                a reward amount.
+            </div>
+
+            {% if is_found_owner %}
+
+                <form method="POST" class="reward-request-form">
+
+                    <input type="hidden"
+                           name="action"
+                           value="request_reward">
+
+                    <label>Request Reward Amount (₹)</label>
+
+                    <input type="number"
+                           name="reward_amount"
+                           min="1"
+                           max="1000000"
+                           placeholder="Example: 500"
+                           required>
+
+                    <button type="submit" class="request-reward-btn">
+                        Request Reward
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="reward-description">
+                No reward has been offered for this Lost item.
+            </div>
+
+        {% endif %}
+
+
+        <!-- REWARD REQUEST HISTORY -->
+        {% if reward_requests %}
+
+            <div class="reward-history">
+
+                <h3>Reward Request History</h3>
+
+                {% for reward in reward_requests %}
+
+                    <div class="reward-request-card">
+
+                        <div class="reward-request-top">
+                            <div>
+                                <strong>{{ reward.requester_name }}</strong>
+                                <p>Requested reward</p>
+                            </div>
+
+                            <strong class="requested-amount">
+                                ₹{{ reward.amount }}
+                            </strong>
+                        </div>
+
+                        <div class="reward-status
+                            {% if reward.status == 'Accepted' %}
+                                status-accepted
+                            {% elif reward.status == 'Declined' %}
+                                status-declined
+                            {% else %}
+                                status-pending
+                            {% endif %}">
+                            {{ reward.status }}
+                        </div>
+
+                        {% if is_lost_owner and reward.status == 'Pending' %}
+
+                            <div class="reward-response-buttons">
+
+                                <form method="POST">
+                                    <input type="hidden"
+                                           name="action"
+                                           value="accept_reward">
+
+                                    <input type="hidden"
+                                           name="request_id"
+                                           value="{{ reward.id }}">
+
+                                    <button type="submit"
+                                            class="accept-reward-btn">
+                                        Accept
+                                    </button>
+                                </form>
+
+                                <form method="POST">
+                                    <input type="hidden"
+                                           name="action"
+                                           value="decline_reward">
+
+                                    <input type="hidden"
+                                           name="request_id"
+                                           value="{{ reward.id }}">
+
+                                    <button type="submit"
+                                            class="decline-reward-btn">
+                                        Decline
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="reward-date">
+                            {{ reward.created_at }}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- HANDOVER CONFIRMATION -->
+    {% if is_lost_found %}
+
+    <div class="handover-section">
+
+        {% if conv.first_status == 'Returned'
+              and conv.second_status == 'Returned'
+              and conv.handover_given
+              and conv.handover_received %}
+
+            <div class="handover-completed">
+                <div class="handover-icon">✅</div>
+                <h2>Item Successfully Returned!</h2>
+
+                <p>
+                    The Finder confirmed giving the item.
+                    The Lost owner confirmed receiving the item.
+                </p>
+
+                <strong>Both confirmations completed.</strong>
+            </div>
+
+        {% else %}
+
+            <h2>📦 Item Handover Confirmation</h2>
+
+            <p class="handover-description">
+                The owner must be verified before handover.
+                Both users must confirm the handover before
+                the system marks the item as Returned.
+            </p>
+
+            <!-- FINDER STATUS -->
+            <div class="handover-step">
+                <div class="step-number">1</div>
+
+                <div class="step-content">
+                    <h3>Finder Confirmation</h3>
+
+                    {% if conv.handover_given %}
+                        <span class="handover-status confirmed">
+                            ✓ Finder confirmed item handover
+                        </span>
+                    {% else %}
+                        <span class="handover-status waiting">
+                            Waiting for Finder confirmation
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- LOST OWNER STATUS -->
+            <div class="handover-step">
+                <div class="step-number">2</div>
+
+                <div class="step-content">
+                    <h3>Lost Owner Confirmation</h3>
+
+                    {% if conv.handover_received %}
+                        <span class="handover-status confirmed">
+                            ✓ Lost owner confirmed receiving item
+                        </span>
+                    {% else %}
+                        <span class="handover-status waiting">
+                            Waiting for Lost owner confirmation
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+
+            <!-- FINDER BUTTON -->
+            {% if is_found_owner %}
+
+                {% if not conv.ownership_verified %}
+
+                    <div class="waiting-message">
+                        Verify the Lost owner before handing over the item.
+                    </div>
+
+                {% elif not conv.handover_given %}
+
+                    <div class="handover-action">
+                        <p>
+                            Have you physically handed over this item
+                            to the verified Lost owner?
+                        </p>
+
+                        <form method="POST"
+                              onsubmit="return confirm('Confirm that you have handed over the item to the verified Lost owner?');">
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="finder_handed_over">
+
+                            <button type="submit"
+                                    class="given-item-btn">
+                                ✓ I Have Given the Item
+                            </button>
+                        </form>
+                    </div>
+
+                {% else %}
+
+                    <div class="waiting-message">
+                        ✓ You have confirmed giving the item.
+                        Waiting for the Lost owner to confirm receipt.
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+
+            <!-- LOST OWNER BUTTON -->
+            {% if is_lost_owner %}
+
+                {% if not conv.ownership_verified %}
+
+                    <div class="waiting-message">
+                        Your ownership claim is not verified yet.
+                        Please wait for the Finder.
+                    </div>
+
+                {% elif not conv.handover_given %}
+
+                    <div class="waiting-message">
+                        Waiting for the Finder to confirm handover.
+                    </div>
+
+                {% elif not conv.handover_received %}
+
+                    <div class="handover-action">
+                        <p>
+                            Have you physically received your lost item
+                            from the Finder?
+                        </p>
+
+                        <form method="POST"
+                              onsubmit="return confirm('Confirm that you have received your lost item?');">
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="lost_confirm_received">
+
+                            <button type="submit"
+                                    class="received-item-btn">
+                                ✓ I Have Received the Item
+                            </button>
+                        </form>
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- CHAT BOX -->
+    <div class="chat-box">
+
+        <div class="chat-title">
+            <div>
+                <h2>Messages</h2>
+                <p>Discuss and verify the matching item.</p>
+            </div>
+        </div>
+
+        <!-- MESSAGE AREA -->
+        <div class="messages-area" id="messagesArea">
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="message-row
+                        {% if message.sender_id == session.get('user_id') %}
+                            my-message-row
+                        {% else %}
+                            other-message-row
+                        {% endif %}">
+
+                        <div class="message-bubble">
+
+                            <strong class="sender-label
+                                {% if message.sender_type == 'LOST' %}
+                                    lost-sender
+                                {% elif message.sender_type == 'FOUND' %}
+                                    found-sender
+                                {% else %}
+                                    other-sender
+                                {% endif %}">
+                                {{ message.sender_type }}
+                            </strong>
+
+                            <div class="message-text">
+                                {{ message.message }}
+                            </div>
+
+                            <div class="message-time">
+                                {{ message.created_at }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-chat">
+                    <div class="empty-icon">💬</div>
+                    <h3>No messages yet</h3>
+                    <p>Start a private discussion.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- MESSAGE FORM -->
+        <form method="POST"
+              class="message-form"
+              autocomplete="off">
+
+            <input type="hidden"
+                   name="action"
+                   value="send_message">
+
+            <input
+                type="text"
+                name="message"
+                placeholder="Type your message..."
+                maxlength="1000"
+                required
+            >
+
+            <button type="submit" class="send-btn">
+                Send <span>➤</span>
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- SAFETY NOTE -->
+    <div class="chat-note">
+        <span>🔒</span>
+
+        <div>
+            <strong>Private Discussion</strong>
+            <p>
+                Verify the item details with the other user
+                before arranging collection.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+
+<style>
+
+/* MAIN CONTAINER */
+.chat-container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+/* HEADER */
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.chat-header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.chat-header p {
+    margin-top: 7px;
+    color: #777;
+}
+
+/* ITEM CARDS */
+.chat-items {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.chat-item-card {
+    background: white;
+    border: 1px solid #e8e8e8;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.chat-item-card h3 {
+    margin: 12px 0 8px;
+}
+
+.chat-item-card p {
+    color: #666;
+    line-height: 1.5;
+}
+
+.chat-item-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
+.item-status {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #555;
+}
+
+/* BADGES */
+.item-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.lost-badge {
+    background: #ffe5e5;
+    color: #c62828;
+}
+
+.found-badge {
+    background: #e0f5e8;
+    color: #168344;
+}
+
+.item-info {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #555;
+}
+
+/* OWNER VERIFICATION */
+.verification-section {
+    background: #f4f8ff;
+    border: 1px solid #c9dcf5;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.verification-section h2 {
+    color: #174f78;
+    margin-top: 0;
+}
+
+.verification-section p {
+    color: #617384;
+    line-height: 1.6;
+}
+
+.verification-info {
+    background: white;
+    border: 1px solid #e1eaf1;
+    border-radius: 9px;
+    padding: 14px;
+    margin: 12px 0;
+    color: #444;
+    line-height: 1.6;
+}
+
+.verification-success {
+    background: #e0f5e8;
+    color: #168344;
+    border: 1px solid #b9e4c9;
+    border-radius: 9px;
+    padding: 14px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.verify-owner-btn {
+    background: #1769a6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.verify-owner-btn:hover {
+    background: #104d7d;
+}
+
+/* REWARD SECTION */
+.reward-chat-section {
+    background: #fff8e8;
+    border: 1px solid #f0dfb6;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.reward-chat-section h2 {
+    color: #8a6112;
+    margin-top: 0;
+}
+
+.fixed-reward-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 15px;
+    background: white;
+    border-radius: 9px;
+}
+
+.fixed-reward-display span {
+    font-weight: bold;
+    color: #555;
+}
+
+.fixed-reward-display strong {
+    color: #16804a;
+    font-size: 25px;
+}
+
+.reward-description {
+    color: #555;
+    line-height: 1.6;
+}
+
+.reward-request-form {
+    background: white;
+    padding: 17px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.reward-request-form label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.reward-request-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    margin-bottom: 12px;
+}
+
+.request-reward-btn {
+    background: #1769e0;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 18px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.request-reward-btn:hover {
+    background: #104ca8;
+}
+
+/* REWARD HISTORY */
+.reward-history {
+    margin-top: 22px;
+}
+
+.reward-history h3 {
+    color: #444;
+}
+
+.reward-request-card {
+    background: white;
+    border: 1px solid #eadfca;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+}
+
+.reward-request-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.reward-request-top p {
+    color: #777;
+    margin: 5px 0;
+    font-size: 13px;
+}
+
+.requested-amount {
+    font-size: 22px;
+    color: #16804a;
+}
+
+.reward-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.status-pending {
+    background: #fff2cc;
+    color: #8a6112;
+}
+
+.status-accepted {
+    background: #e0f5e8;
+    color: #168344;
+}
+
+.status-declined {
+    background: #ffe5e5;
+    color: #c62828;
+}
+
+.reward-response-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.reward-response-buttons form {
+    margin: 0;
+}
+
+.accept-reward-btn,
+.decline-reward-btn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.accept-reward-btn {
+    background: #16804a;
+}
+
+.decline-reward-btn {
+    background: #d93636;
+}
+
+.reward-date {
+    margin-top: 12px;
+    color: #888;
+    font-size: 12px;
+}
+
+/* HANDOVER */
+.handover-section {
+    background: #f0f8ff;
+    border: 1px solid #c9e1f5;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.handover-section > h2 {
+    margin-top: 0;
+    color: #174f78;
+}
+
+.handover-description {
+    color: #617384;
+    line-height: 1.6;
+}
+
+.handover-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    background: white;
+    border: 1px solid #e1eaf1;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 12px;
+}
+
+.step-number {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e5f1fb;
+    color: #1769a6;
+    border-radius: 50%;
+    font-weight: bold;
+}
+
+.step-content h3 {
+    margin: 3px 0 9px;
+    color: #333;
+}
+
+.handover-status {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.handover-status.confirmed {
+    background: #e0f5e8;
+    color: #168344;
+}
+
+.handover-status.waiting {
+    background: #fff2cc;
+    color: #8a6112;
+}
+
+.handover-action {
+    background: white;
+    border: 1px solid #e1eaf1;
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.handover-action p {
+    color: #444;
+    line-height: 1.5;
+}
+
+.given-item-btn,
+.received-item-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.given-item-btn {
+    background: #1769a6;
+}
+
+.given-item-btn:hover {
+    background: #104d7d;
+}
+
+.received-item-btn {
+    background: #168344;
+}
+
+.received-item-btn:hover {
+    background: #116b37;
+}
+
+.waiting-message {
+    background: #fff8e8;
+    border: 1px solid #f0dfb6;
+    border-radius: 9px;
+    padding: 13px;
+    margin-top: 15px;
+    color: #785b20;
+    line-height: 1.5;
+}
+
+.handover-completed {
+    text-align: center;
+    padding: 15px 5px;
+}
+
+.handover-icon {
+    font-size: 42px;
+}
+
+.handover-completed h2 {
+    color: #168344;
+    margin: 10px 0;
+}
+
+.handover-completed p {
+    color: #555;
+    line-height: 1.6;
+}
+
+.handover-completed strong {
+    display: inline-block;
+    margin-top: 8px;
+    color: #168344;
+}
+
+/* CHAT BOX */
+.chat-box {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.chat-title {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.chat-title h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.chat-title p {
+    margin: 6px 0 0;
+    color: #777;
+}
+
+/* MESSAGES */
+.messages-area {
+    height: 430px;
+    overflow-y: auto;
+    padding: 22px;
+    background: #f8f9fc;
+}
+
+.message-row {
+    display: flex;
+    margin-bottom: 18px;
+}
+
+.my-message-row {
+    justify-content: flex-end;
+}
+
+.other-message-row {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 75%;
+    min-width: 130px;
+    padding: 13px 16px;
+    border-radius: 13px;
+    background: white;
+    border: 1px solid #e8e8e8;
+    overflow-wrap: anywhere;
+}
+
+.my-message-row .message-bubble {
+    background: #eef3ff;
+    border-color: #dce5ff;
+}
+
+.message-text {
+    color: #222;
+    font-size: 15px;
+    line-height: 1.5;
+    margin-top: 5px;
+}
+
+/* SENDER LABEL */
+.sender-label {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.lost-sender {
+    background: #ffe5e5;
+    color: #c62828;
+}
+
+.found-sender {
+    background: #e0f5e8;
+    color: #168344;
+}
+
+.other-sender {
+    background: #eeeeee;
+    color: #555;
+}
+
+/* MESSAGE TIME */
+.message-time {
+    font-size: 11px;
+    color: #888;
+    margin-top: 9px;
+    text-align: right;
+}
+
+/* MESSAGE FORM */
+.message-form {
+    display: flex;
+    gap: 12px;
+    padding: 18px;
+    border-top: 1px solid #eee;
+    background: white;
+}
+
+.message-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    outline: none;
+    font-size: 14px;
+}
+
+.message-form input:focus {
+    border-color: #e53935;
+}
+
+.send-btn {
+    background: #e53935;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.send-btn:hover {
+    background: #c62828;
+}
+
+/* EMPTY CHAT */
+.empty-chat {
+    text-align: center;
+    padding: 70px 15px;
+    color: #777;
+}
+
+.empty-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.empty-chat h3 {
+    color: #333;
+}
+
+/* PRIVATE NOTE */
+.chat-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 17px;
+    background: #fff8e8;
+    border: 1px solid #f5e6bf;
+    border-radius: 12px;
+}
+
+.chat-note > span {
+    font-size: 22px;
+}
+
+.chat-note p {
+    margin: 5px 0 0;
+    color: #777;
+    font-size: 13px;
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+    .chat-container {
+        padding: 10px;
+    }
+
+    .chat-items {
+        grid-template-columns: 1fr;
+    }
+
+    .chat-header h1 {
+        font-size: 23px;
+    }
+
+    .chat-item-image {
+        height: 160px;
+    }
+
+    .messages-area {
+        height: 380px;
+        padding: 13px;
+    }
+
+    .message-bubble {
+        max-width: 90%;
+    }
+
+    .message-form {
+        padding: 12px;
+        gap: 7px;
+    }
+
+    .message-form input {
+        padding: 11px;
+    }
+
+    .send-btn {
+        padding: 10px 15px;
+    }
+
+    .handover-section,
+    .verification-section {
+        padding: 15px;
+    }
+}
+
+</style>
+
+
+<script>
+const messagesArea = document.getElementById("messagesArea");
+
+if (messagesArea) {
+    messagesArea.scrollTop = messagesArea.scrollHeight;
+}
+</script>
+
+{% endblock %}

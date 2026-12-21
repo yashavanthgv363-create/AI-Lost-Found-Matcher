@@ -1,0 +1,999 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AI Lost and Found Matcher{% endblock %}
+
+{% block content %}
+
+<div class="premium-dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="premium-sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🔍</div>
+            <div>
+                <strong>Lost<span>Found</span></strong>
+                <small>AI MATCHING SYSTEM</small>
+            </div>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav class="side-menu">
+
+            <a href="{{ url_for('dashboard') }}" class="side-link active">
+                <span>⌂</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('report') }}" class="side-link">
+                <span>＋</span> Report Item
+            </a>
+
+            <a href="{{ url_for('matches') }}" class="side-link">
+                <span>✧</span> AI Matches
+            </a>
+
+            <a href="{{ url_for('notifications') }}" class="side-link">
+                <span>♧</span> Notifications
+                {% if unread_notification_count|default(0) > 0 %}
+                <small class="side-badge">
+                    {{ unread_notification_count }}
+                </small>
+                {% endif %}
+            </a>
+
+            <a href="{{ url_for('history') }}" class="side-link">
+                <span>◷</span> My History
+            </a>
+
+        </nav>
+
+        <p class="menu-label admin-label">ADMINISTRATION</p>
+
+        <a href="{{ url_for('admin_login') }}" class="side-link admin-side">
+            <span>⚙</span> Admin Dashboard
+        </a>
+
+        <!-- AI ASSISTANT LINK -->
+        <a href="{{ url_for('ai_assistant') }}"
+           class="side-link ai-assistant-side">
+            <span>🤖</span> AI Assistant
+        </a>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+                <div class="avatar">
+                    {{ session.get('user_name', 'U')[:1]|upper }}
+                </div>
+
+                <div class="user-info">
+                    <strong>{{ session.get('user_name') }}</strong>
+                    <small>Member Account</small>
+                </div>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                ⇥ Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+
+    <main class="premium-main">
+
+        <!-- TOP BAR -->
+
+        <header class="premium-topbar">
+            <div>
+                <h2>Dashboard</h2>
+                <p>Welcome back to your account</p>
+            </div>
+
+            <a href="{{ url_for('notifications') }}"
+               class="top-notification">
+                🔔
+                {% if unread_notification_count|default(0) > 0 %}
+                <span>{{ unread_notification_count }}</span>
+                {% endif %}
+            </a>
+        </header>
+
+
+        <div class="premium-content">
+
+            <!-- WELCOME -->
+
+            <section class="premium-welcome">
+
+                <div class="welcome-content">
+                    <span class="welcome-tag">AI POWERED PLATFORM</span>
+
+                    <h1>
+                        Welcome back,<br>
+                        {{ session.get('user_name') }}!
+                    </h1>
+
+                    <p>
+                        Lost something? Found something?
+                        Let AI help connect belongings with their owners.
+                    </p>
+
+                    <a href="{{ url_for('matches') }}"
+                       class="welcome-button">
+                        Explore AI Matches →
+                    </a>
+                </div>
+
+                <div class="welcome-art">
+                    <div class="art-circle">
+                        🎒
+                    </div>
+                    <div class="art-small">✦ AI</div>
+                    <div class="art-location">📍</div>
+                </div>
+
+            </section>
+
+
+            <!-- STATISTICS -->
+
+            <section class="premium-stats">
+
+                <div class="premium-stat purple-stat">
+                    <div class="stat-top">
+                        <span>LOST REPORTS</span>
+                        <div class="stat-icon">🔴</div>
+                    </div>
+                    <h2>{{ lost_count }}</h2>
+                    <p>Your active lost items</p>
+                </div>
+
+                <div class="premium-stat green-stat">
+                    <div class="stat-top">
+                        <span>FOUND REPORTS</span>
+                        <div class="stat-icon">🟢</div>
+                    </div>
+                    <h2>{{ found_count }}</h2>
+                    <p>Your active found items</p>
+                </div>
+
+                <div class="premium-stat blue-stat">
+                    <div class="stat-top">
+                        <span>AI MATCHING</span>
+                        <div class="stat-icon">✧</div>
+                    </div>
+                    <h2>AI</h2>
+                    <p>Smart item matching</p>
+                </div>
+
+                <div class="premium-stat orange-stat">
+                    <div class="stat-top">
+                        <span>NOTIFICATIONS</span>
+                        <div class="stat-icon">🔔</div>
+                    </div>
+                    <h2>{{ unread_notification_count|default(0) }}</h2>
+                    <p>Unread notifications</p>
+                </div>
+
+            </section>
+
+
+            <!-- REPORT SECTION -->
+
+            <section class="premium-report-section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">GET STARTED</span>
+                        <h2>What would you like to do?</h2>
+                        <p>Select an option to continue.</p>
+                    </div>
+                </div>
+
+
+                <div class="premium-report-grid">
+
+                    <!-- LOST -->
+
+                    <div class="premium-report-card lost-card">
+
+                        <div class="report-card-header">
+                            <div class="large-report-icon">📦</div>
+                            <span class="report-status lost-status">
+                                LOST ITEM
+                            </span>
+                        </div>
+
+                        <h2>Report Lost Item</h2>
+
+                        <p>
+                            Lost your belongings? Create a report
+                            and let our AI find possible matches.
+                        </p>
+
+                        <div class="report-points">
+                            <span>✓ Add item details</span>
+                            <span>✓ Find similar found reports</span>
+                            <span>✓ Connect with the finder</span>
+                        </div>
+
+                        <a href="{{ url_for('report') }}?type=Lost"
+                           class="premium-action lost-button">
+                            + Report Lost Item
+                        </a>
+
+                    </div>
+
+
+                    <!-- FOUND -->
+
+                    <div class="premium-report-card found-card">
+
+                        <div class="report-card-header">
+                            <div class="large-report-icon">🎒</div>
+                            <span class="report-status found-status">
+                                FOUND ITEM
+                            </span>
+                        </div>
+
+                        <h2>Report Found Item</h2>
+
+                        <p>
+                            Found something? Report it and help
+                            someone recover their belongings.
+                        </p>
+
+                        <div class="report-points">
+                            <span>✓ Add found item details</span>
+                            <span>✓ Discover possible owners</span>
+                            <span>✓ Arrange item pickup</span>
+                        </div>
+
+                        <a href="{{ url_for('report') }}?type=Found"
+                           class="premium-action found-button">
+                            + Report Found Item
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- QUICK ACCESS -->
+
+            <section class="premium-quick-section">
+
+                <h2>Quick Access</h2>
+
+                <div class="quick-grid">
+
+                    <a href="{{ url_for('matches') }}" class="quick-card">
+                        <span>✧</span>
+                        <div>
+                            <strong>AI Matching Results</strong>
+                            <small>Check possible matches</small>
+                        </div>
+                        <b>→</b>
+                    </a>
+
+                    <a href="{{ url_for('history') }}" class="quick-card">
+                        <span>📋</span>
+                        <div>
+                            <strong>My Item History</strong>
+                            <small>View all your reports</small>
+                        </div>
+                        <b>→</b>
+                    </a>
+
+                    <a href="{{ url_for('notifications') }}" class="quick-card">
+                        <span>🔔</span>
+                        <div>
+                            <strong>Notifications</strong>
+                            <small>View your latest updates</small>
+                        </div>
+                        <b>→</b>
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <footer class="premium-footer">
+                © 2026 AI Lost and Found Matcher
+                <span>Connecting belongings with their owners.</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<style>
+
+/* MAIN THEME */
+
+.premium-dashboard {
+    --bg: #0c1020;
+    --panel: #151b30;
+    --panel-light: #1c2440;
+    --purple: #9575ff;
+    --text: #f2f2ff;
+    --muted: #929bb6;
+
+    display: flex;
+    min-height: 85vh;
+    margin: -15px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+
+/* SIDEBAR */
+
+.premium-sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    background: #101629;
+    border-right: 1px solid #252d49;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 8px 30px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    background: linear-gradient(135deg, #a17cff, #623ce0);
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.brand strong {
+    font-size: 20px;
+    display: block;
+}
+
+.brand strong span {
+    color: #a58aff;
+}
+
+.brand small {
+    display: block;
+    font-size: 9px;
+    color: #8993b0;
+    letter-spacing: 1.4px;
+    margin-top: 5px;
+}
+
+.menu-label {
+    font-size: 10px;
+    color: #77829f;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    padding: 0 12px;
+    margin: 10px 0;
+}
+
+.side-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.side-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    color: #aeb8d1;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.side-link > span:first-child {
+    font-size: 20px;
+}
+
+.side-link:hover,
+.side-link.active {
+    color: white;
+    background: linear-gradient(100deg, #754be3, #5033aa);
+}
+
+.side-badge {
+    margin-left: auto;
+    background: #fa5277;
+    padding: 3px 7px;
+    border-radius: 20px;
+    font-size: 10px;
+    color: white;
+}
+
+.admin-label {
+    margin-top: 30px;
+}
+
+.admin-side {
+    border: 1px solid #4b4774;
+    color: #c5b5ff;
+}
+
+/* AI ASSISTANT - SAME STYLE AS ADMIN DASHBOARD */
+
+.ai-assistant-side {
+    border: 1px solid #4b4774;
+    color: #c5b5ff !important;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ai-assistant-side:hover {
+    color: white !important;
+    background: linear-gradient(100deg, #754be3, #5033aa);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 25px;
+    border-top: 1px solid #29314a;
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.avatar {
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #a17cff, #5639c7);
+    font-weight: bold;
+}
+
+.user-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.user-info strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.user-info small {
+    color: #929bb6;
+    font-size: 10px;
+}
+
+.logout-link {
+    color: #ff8296;
+    text-decoration: none;
+    padding: 10px;
+    display: block;
+    font-size: 13px;
+}
+
+
+/* MAIN */
+
+.premium-main {
+    flex: 1;
+    min-width: 0;
+    background: #0c1020;
+}
+
+.premium-topbar {
+    height: 76px;
+    padding: 0 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #252d49;
+    background: #11182a;
+}
+
+.premium-topbar h2 {
+    margin: 0 0 5px;
+    font-size: 19px;
+}
+
+.premium-topbar p {
+    margin: 0;
+    color: #8993ad;
+    font-size: 12px;
+}
+
+.top-notification {
+    position: relative;
+    font-size: 22px;
+    text-decoration: none;
+    color: white;
+}
+
+.top-notification span {
+    position: absolute;
+    top: -9px;
+    right: -10px;
+    background: #f05275;
+    border-radius: 20px;
+    padding: 3px 6px;
+    font-size: 10px;
+}
+
+.premium-content {
+    padding: 28px;
+}
+
+
+/* WELCOME */
+
+.premium-welcome {
+    background: linear-gradient(115deg, #30215f, #5434a0, #292b69);
+    border: 1px solid #6550ac;
+    border-radius: 19px;
+    padding: 30px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 190px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.welcome-tag,
+.section-kicker {
+    color: #c7b7ff;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.welcome-content h1 {
+    font-size: 29px;
+    line-height: 1.3;
+    margin: 12px 0;
+}
+
+.welcome-content p {
+    color: #d5cafa;
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 490px;
+}
+
+.welcome-button {
+    display: inline-block;
+    background: #ffffff;
+    color: #5536ad;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.welcome-art {
+    position: relative;
+    width: 190px;
+    height: 150px;
+    display: grid;
+    place-items: center;
+}
+
+.art-circle {
+    width: 115px;
+    height: 115px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 65px;
+}
+
+.art-small,
+.art-location {
+    position: absolute;
+    background: #ffffff;
+    color: #5636ac;
+    padding: 9px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.art-small {
+    top: 0;
+    right: 5px;
+}
+
+.art-location {
+    bottom: 0;
+    left: 5px;
+}
+
+
+/* STATS */
+
+.premium-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 32px;
+}
+
+.premium-stat {
+    background: #151b30;
+    border: 1px solid #29314d;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+}
+
+.stat-top > span {
+    font-size: 10px;
+    color: #a0aac3;
+    font-weight: bold;
+    letter-spacing: .7px;
+}
+
+.stat-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: #33285c;
+}
+
+.premium-stat h2 {
+    font-size: 29px;
+    margin: 14px 0 5px;
+}
+
+.premium-stat p {
+    margin: 0;
+    color: #929bb6;
+    font-size: 11px;
+}
+
+.purple-stat h2 { color: #b59aff; }
+.green-stat h2 { color: #68dfaa; }
+.blue-stat h2 { color: #78baff; }
+.orange-stat h2 { color: #ffbd76; }
+
+.green-stat .stat-icon { background: #173e37; }
+.blue-stat .stat-icon { background: #1c3453; }
+.orange-stat .stat-icon { background: #493326; }
+
+
+/* REPORT */
+
+.section-heading {
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    font-size: 21px;
+    margin: 8px 0 5px;
+}
+
+.section-heading p {
+    color: #929bb6;
+    font-size: 12px;
+    margin: 0;
+}
+
+.premium-report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.premium-report-card {
+    background: #151b30;
+    border: 1px solid #2a3350;
+    border-radius: 15px;
+    padding: 22px;
+    transition: .2s;
+}
+
+.premium-report-card:hover {
+    transform: translateY(-3px);
+    border-color: #8767e6;
+}
+
+.report-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.large-report-icon {
+    width: 49px;
+    height: 49px;
+    background: #302447;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    font-size: 25px;
+}
+
+.report-status {
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.lost-status {
+    color: #ff899d;
+    background: #482438;
+}
+
+.found-status {
+    color: #71e0ad;
+    background: #174335;
+}
+
+.premium-report-card h2 {
+    font-size: 19px;
+    margin: 18px 0 9px;
+}
+
+.premium-report-card > p {
+    color: #9ba5bf;
+    font-size: 12px;
+    line-height: 1.7;
+    min-height: 42px;
+}
+
+.report-points {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #c0c9dc;
+    font-size: 12px;
+    margin: 20px 0;
+}
+
+.premium-action {
+    display: block;
+    text-align: center;
+    padding: 12px;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.lost-button {
+    background: linear-gradient(100deg, #9b3f91, #7136bb);
+}
+
+.found-button {
+    background: linear-gradient(100deg, #168a70, #1baf82);
+}
+
+.premium-action:hover {
+    opacity: .85;
+}
+
+
+/* QUICK ACCESS */
+
+.premium-quick-section {
+    margin-top: 30px;
+}
+
+.premium-quick-section h2 {
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.quick-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: #151b30;
+    border: 1px solid #29314d;
+    border-radius: 12px;
+    text-decoration: none;
+    color: white;
+}
+
+.quick-card > span {
+    font-size: 23px;
+}
+
+.quick-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+}
+
+.quick-card strong {
+    font-size: 11px;
+}
+
+.quick-card small {
+    font-size: 10px;
+    color: #929bb6;
+}
+
+.quick-card b {
+    color: #a58aff;
+}
+
+.quick-card:hover {
+    border-color: #8767e6;
+    background: #1c2440;
+}
+
+
+/* FOOTER */
+
+.premium-footer {
+    margin-top: 35px;
+    padding: 18px 0;
+    border-top: 1px solid #252d49;
+    color: #78839f;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.premium-footer span {
+    color: #929bb6;
+}
+
+
+/* RESPONSIVE */
+
+@media(max-width: 1100px) {
+
+    .premium-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media(max-width: 700px) {
+
+    .premium-dashboard {
+        flex-direction: column;
+    }
+
+    .premium-sidebar {
+        width: auto;
+        padding: 15px;
+    }
+
+    .brand {
+        padding-bottom: 15px;
+    }
+
+    .side-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .side-link {
+        padding: 10px;
+        font-size: 11px;
+    }
+
+    .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .premium-topbar {
+        padding: 0 15px;
+    }
+
+    .premium-content {
+        padding: 15px;
+    }
+
+    .premium-welcome {
+        padding: 22px;
+    }
+
+    .welcome-content h1 {
+        font-size: 23px;
+    }
+
+    .welcome-art {
+        display: none;
+    }
+
+    .premium-report-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media(max-width: 420px) {
+
+    .premium-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .premium-stat {
+        padding: 12px;
+    }
+
+    .stat-top > span {
+        font-size: 8px;
+    }
+
+    .premium-stat h2 {
+        font-size: 24px;
+    }
+
+    .premium-footer {
+        flex-direction: column;
+    }
+
+}
+
+</style>
+
+{% endblock %}

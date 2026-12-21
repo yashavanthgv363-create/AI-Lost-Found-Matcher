@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AI Lost and Found Matcher{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+{% if not session.get('user_id') or request.endpoint != 'dashboard' %}
+
+<header class="navbar">
+
+    <a href="{{ url_for('dashboard') if session.get('user_id') else url_for('index') }}"
+       class="logo">
+
+        <span class="logo-icon">🔍</span>
+
+        <span>
+            Lost<span class="logo-highlight">Found</span>
+        </span>
+
+    </a>
+
+    {% if session.get('user_id') %}
+
+    <nav class="nav-links">
+
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+        <a href="{{ url_for('report') }}">Report Item</a>
+
+        <a href="{{ url_for('matches') }}">Matches</a>
+
+        <!-- AI ASSISTANT -->
+        <a href="{{ url_for('ai_assistant') }}">
+            🤖 AI Assistant
+        </a>
+
+        <a href="{{ url_for('history') }}">History</a>
+
+        <a href="{{ url_for('notifications') }}"
+           class="notification-link">
+
+            🔔 Notifications
+
+            {% if unread_notification_count|default(0) > 0 %}
+
+                <span class="notification-badge">
+                    {{ unread_notification_count }}
+                </span>
+
+            {% endif %}
+
+        </a>
+
+        <span class="nav-user">
+            👤 {{ session.get('user_name', 'User') }}
+        </span>
+
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            Logout
+        </a>
+
+    </nav>
+
+    {% else %}
+
+    <nav class="nav-links">
+
+        <a href="{{ url_for('index') }}">
+            Login / Register
+        </a>
+
+    </nav>
+
+    {% endif %}
+
+</header>
+
+{% endif %}
+
+
+<main class="main-container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            <div class="flash-container">
+
+                {% for category, message in messages %}
+
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    {% endwith %}
+
+    {% block content %}
+    {% endblock %}
+
+</main>
+
+
+{% if request.endpoint != 'dashboard' %}
+
+<footer class="footer">
+
+    <p>© 2026 AI Lost and Found Matcher</p>
+
+    <p>Connecting lost items with their owners.</p>
+
+</footer>
+
+{% endif %}
+
+{% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

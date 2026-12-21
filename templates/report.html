@@ -1,0 +1,472 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="report-page">
+    <div class="report-card">
+
+        <div class="report-heading">
+            <h1>Report an Item</h1>
+            <p>Help reunite lost belongings with their owners.</p>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('report') }}"
+              enctype="multipart/form-data">
+
+            <div class="form-group">
+                <label>Report Type</label>
+
+                <div class="type-options">
+                    <label class="type-option">
+                        <input type="radio"
+                               name="item_type"
+                               value="Lost"
+                               id="lostOption"
+                               required>
+                        <span>🔍 Lost Item</span>
+                    </label>
+
+                    <label class="type-option">
+                        <input type="radio"
+                               name="item_type"
+                               value="Found"
+                               id="foundOption"
+                               required>
+                        <span>🎒 Found Item</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Item Name</label>
+                <input type="text"
+                       id="name"
+                       name="name"
+                       placeholder="Example: Blue Backpack"
+                       maxlength="100"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Item Description</label>
+                <textarea id="description"
+                          name="description"
+                          rows="4"
+                          placeholder="Describe the item, colour, brand and identifying details..."
+                          required></textarea>
+            </div>
+
+            <div class="form-group">
+    <label for="location">Location</label>
+
+    <input type="text"
+           id="location"
+           name="location"
+           placeholder="Where was it lost or found?"
+           required>
+
+    <input type="hidden" id="latitude" name="latitude">
+    <input type="hidden" id="longitude" name="longitude">
+
+    <button type="button" id="captureLocationBtn"
+            style="margin-top:10px;padding:12px 16px;
+                   background:#16804a;color:white;border:0;
+                   border-radius:8px;cursor:pointer;">
+        📍 Capture GPS Location
+    </button>
+
+    <small id="gpsStatus">
+        Select Found Item to capture its GPS location.
+    </small>
+</div>
+
+            <div class="form-group">
+                <label for="image">Upload Item Photo (Optional)</label>
+                <input type="file"
+                       id="image"
+                       name="image"
+                       accept=".jpg,.jpeg,.png,.webp">
+
+                <small>If you do not upload a photo, a catalogue image may be displayed.</small>
+            </div>
+
+            <!-- REWARD SECTION: LOST ONLY -->
+            <div class="reward-section" id="rewardSection">
+
+                <h2>🎁 Reward Options</h2>
+                <p class="reward-subtitle">
+                    Choose how you want to handle the reward.
+                </p>
+
+                <label class="reward-option">
+                    <input type="radio"
+                           name="reward_type"
+                           value="none"
+                           checked>
+                    <span>
+                        <strong>No Reward</strong>
+                        <small>No reward will be offered.</small>
+                    </span>
+                </label>
+
+                <label class="reward-option">
+                    <input type="radio"
+                           name="reward_type"
+                           value="fixed">
+                    <span>
+                        <strong>Fixed Reward</strong>
+                        <small>Set a fixed reward amount.</small>
+                    </span>
+                </label>
+
+                <div id="fixedAmountBox" class="fixed-amount-box">
+                    <label for="rewardAmount">Reward Amount (₹)</label>
+                    <input type="number"
+                           id="rewardAmount"
+                           name="reward_amount"
+                           min="1"
+                           max="1000000"
+                           placeholder="Enter amount">
+                    <small>Enter an amount between ₹1 and ₹10,00,000.</small>
+                </div>
+
+                <label class="reward-option">
+                    <input type="radio"
+                           name="reward_type"
+                           value="finder_request">
+                    <span>
+                        <strong>Finder & Owner Discussion</strong>
+                        <small>
+                            The finder and owner can privately discuss
+                            the reward through chat.
+                        </small>
+                    </span>
+                </label>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Submit Report
+            </button>
+
+        </form>
+    </div>
+</div>
+
+<style>
+.report-page {
+    max-width: 760px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.report-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    border: 1px solid #eeeeee;
+}
+
+.report-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.report-heading h1 {
+    color: #29213d;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.report-heading p {
+    color: #777;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group > label,
+.fixed-amount-box label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 9px;
+    color: #383047;
+}
+
+.form-group input[type="text"],
+.form-group input[type="file"],
+.form-group textarea,
+.fixed-amount-box input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dedbe5;
+    border-radius: 10px;
+    font-size: 14px;
+    box-sizing: border-box;
+    background: #fff;
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.fixed-amount-box input:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139,92,246,0.10);
+}
+
+.form-group small,
+.fixed-amount-box small {
+    display: block;
+    color: #888;
+    margin-top: 7px;
+    font-size: 12px;
+}
+
+.type-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.type-option {
+    cursor: pointer;
+}
+
+.type-option input {
+    display: none;
+}
+
+.type-option span {
+    display: block;
+    text-align: center;
+    padding: 17px 10px;
+    border: 1px solid #dedbe5;
+    border-radius: 12px;
+    font-weight: 600;
+    color: #514665;
+    transition: 0.2s;
+}
+
+.type-option input:checked + span {
+    background: #f2eaff;
+    border-color: #8b5cf6;
+    color: #713bd1;
+}
+
+.reward-section {
+    display: none;
+    margin-top: 25px;
+    padding: 22px;
+    background: #fff7fa;
+    border: 1px solid #f4d8e4;
+    border-radius: 14px;
+}
+
+.reward-section h2 {
+    margin: 0 0 7px;
+    color: #9d315e;
+    font-size: 21px;
+}
+
+.reward-subtitle {
+    color: #806b76;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.reward-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    margin-bottom: 11px;
+    border: 1px solid #eadce3;
+    border-radius: 11px;
+    background: white;
+    cursor: pointer;
+}
+
+.reward-option input {
+    margin-top: 4px;
+    accent-color: #d94675;
+}
+
+.reward-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.reward-option strong {
+    color: #49313d;
+    font-size: 14px;
+}
+
+.reward-option small {
+    color: #897984;
+    font-size: 12px;
+}
+
+.reward-option:has(input:checked) {
+    border-color: #d94675;
+    background: #fff0f5;
+}
+
+.fixed-amount-box {
+    display: none;
+    padding: 15px;
+    margin: -2px 0 13px;
+    background: #fff;
+    border: 1px dashed #d94675;
+    border-radius: 10px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 23px;
+    background: linear-gradient(135deg, #d94675, #a83268);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.submit-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+@media(max-width: 600px) {
+    .report-card {
+        padding: 21px 16px;
+    }
+
+    .type-options {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const lostOption = document.getElementById("lostOption");
+    const foundOption = document.getElementById("foundOption");
+
+    const rewardSection = document.getElementById("rewardSection");
+    const fixedAmountBox = document.getElementById("fixedAmountBox");
+    const rewardAmount = document.getElementById("rewardAmount");
+    const captureBtn = document.getElementById("captureLocationBtn");
+const latitudeInput = document.getElementById("latitude");
+const longitudeInput = document.getElementById("longitude");
+const gpsStatus = document.getElementById("gpsStatus");
+
+function updateGPSButton() {
+    const isFound = foundOption.checked;
+
+    captureBtn.style.display = isFound ? "inline-block" : "none";
+
+    if (!isFound) {
+        latitudeInput.value = "";
+        longitudeInput.value = "";
+    }
+}
+
+lostOption.addEventListener("change", updateGPSButton);
+foundOption.addEventListener("change", updateGPSButton);
+
+captureBtn.addEventListener("click", function () {
+    if (!navigator.geolocation) {
+        gpsStatus.textContent = "GPS is not supported.";
+        return;
+    }
+
+    gpsStatus.textContent = "Getting your location...";
+
+    navigator.geolocation.getCurrentPosition(
+        function (position) {
+            latitudeInput.value = position.coords.latitude;
+            longitudeInput.value = position.coords.longitude;
+
+            gpsStatus.textContent =
+                "✓ GPS location captured successfully!";
+        },
+        function () {
+            gpsStatus.textContent =
+                "Please allow browser location permission.";
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+});
+
+updateGPSButton();
+
+    const rewardRadios = document.querySelectorAll(
+        'input[name="reward_type"]'
+    );
+
+    function updateRewardSection() {
+
+        if (lostOption.checked) {
+            rewardSection.style.display = "block";
+        } else {
+            rewardSection.style.display = "none";
+
+            document.querySelector(
+                'input[name="reward_type"][value="none"]'
+            ).checked = true;
+
+            rewardAmount.value = "";
+        }
+
+        updateFixedAmount();
+    }
+
+    function updateFixedAmount() {
+
+        const selectedReward = document.querySelector(
+            'input[name="reward_type"]:checked'
+        );
+
+        if (selectedReward && selectedReward.value === "fixed"
+            && lostOption.checked) {
+
+            fixedAmountBox.style.display = "block";
+            rewardAmount.required = true;
+
+        } else {
+
+            fixedAmountBox.style.display = "none";
+            rewardAmount.required = false;
+            rewardAmount.value = "";
+        }
+    }
+
+    lostOption.addEventListener("change", updateRewardSection);
+    foundOption.addEventListener("change", updateRewardSection);
+
+    rewardRadios.forEach(function (radio) {
+        radio.addEventListener("change", updateFixedAmount);
+    });
+
+    updateRewardSection();
+});
+</script>
+
+{% endblock %}

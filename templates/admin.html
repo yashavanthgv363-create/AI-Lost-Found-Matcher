@@ -1,0 +1,640 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Dashboard | LostFound</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f5fb;
+    color: #252b45;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 245px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #171d35;
+    color: white;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    padding: 8px 10px 35px;
+}
+
+.logo span {
+    color: #6d8cff;
+}
+
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #252d4b;
+    padding: 13px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.profile-icon {
+    width: 40px;
+    height: 40px;
+    background: #586bea;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+.admin-profile small {
+    color: #aab2d0;
+    display: block;
+    margin-top: 5px;
+}
+
+.menu-title {
+    font-size: 11px;
+    color: #8992b2;
+    margin: 10px 10px 13px;
+    letter-spacing: 1px;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #c3c9df;
+    text-decoration: none;
+    padding: 14px 13px;
+    border-radius: 9px;
+    margin-bottom: 7px;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #35416c;
+    color: white;
+}
+
+.sidebar .logout {
+    margin-top: auto;
+    background: #3b2940;
+    color: #ffaaaa;
+}
+
+/* MAIN CONTENT */
+
+.main {
+    margin-left: 245px;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+.topbar h1 {
+    font-size: 27px;
+}
+
+.topbar p {
+    color: #8990a5;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.admin-tag {
+    background: #e8ebff;
+    color: #5364d8;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* WELCOME BANNER */
+
+.welcome-banner {
+    background: linear-gradient(120deg, #4b5ed7, #8255c9);
+    padding: 30px;
+    border-radius: 17px;
+    color: white;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.welcome-banner h2 {
+    font-size: 24px;
+    margin-bottom: 9px;
+}
+
+.welcome-banner p {
+    color: #e0e4ff;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.banner-icon {
+    font-size: 65px;
+}
+
+/* STATISTICS */
+
+.section-heading {
+    font-size: 19px;
+    margin-bottom: 17px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 21px 17px;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(25,35,75,.05);
+    border: 1px solid #edf0f7;
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 21px;
+    margin-bottom: 17px;
+}
+
+.purple { background: #eeeaff; }
+.blue { background: #e8f1ff; }
+.red { background: #ffebeb; }
+.green { background: #e5f8ef; }
+.orange { background: #fff2e3; }
+
+.stat-card p {
+    color: #8b91a5;
+    font-size: 12px;
+}
+
+.stat-card h2 {
+    font-size: 29px;
+    margin: 8px 0 13px;
+}
+
+.stat-card a {
+    color: #5d68d8;
+    font-size: 12px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* MANAGEMENT */
+
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+    margin-bottom: 27px;
+}
+
+.management-card {
+    background: white;
+    padding: 23px;
+    border-radius: 14px;
+    border: 1px solid #edf0f7;
+    box-shadow: 0 4px 16px rgba(25,35,75,.04);
+    text-decoration: none;
+    color: #252b45;
+    transition: .2s;
+}
+
+.management-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(25,35,75,.10);
+}
+
+.management-icon {
+    font-size: 29px;
+    margin-bottom: 15px;
+}
+
+.management-card h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.management-card p {
+    color: #8990a5;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.management-card strong {
+    display: block;
+    color: #5968d9;
+    margin-top: 17px;
+    font-size: 13px;
+}
+
+/* PRIVACY */
+
+.info-box {
+    background: #fff8e9;
+    border-left: 4px solid #e9aa39;
+    padding: 19px;
+    border-radius: 10px;
+    color: #74551e;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* AI ASSISTANT */
+
+.admin-ai-section {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+    padding: 28px;
+    margin-top: 28px;
+    margin-bottom: 20px;
+    background: linear-gradient(120deg, #fff0f5, #ffe0eb);
+    border: 2px solid #d6336c;
+    border-radius: 17px;
+    box-shadow: 0 5px 18px rgba(25,35,75,.07);
+    overflow: hidden;
+}
+
+.admin-ai-robot {
+    width: 220px;
+    min-width: 150px;
+    text-align: center;
+    font-size: 100px;
+    border-right: 2px solid #e8a0b8;
+}
+
+.admin-ai-content {
+    flex: 1;
+}
+
+.admin-ai-content h2 {
+    color: #990033;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.admin-ai-content p {
+    color: #555;
+    margin-bottom: 20px;
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+.admin-ai-button {
+    display: inline-block;
+    background: #990033;
+    color: white;
+    padding: 13px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.admin-ai-button:hover {
+    background: #c2255c;
+    transform: translateY(-2px);
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    color: #999fb1;
+    font-size: 12px;
+    margin-top: 30px;
+    padding: 20px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .management-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        width: 65px;
+        padding: 15px 8px;
+    }
+
+    .logo {
+        font-size: 0;
+        padding: 10px 5px 25px;
+    }
+
+    .logo span {
+        font-size: 20px;
+    }
+
+    .admin-profile {
+        justify-content: center;
+        padding: 8px 3px;
+    }
+
+    .admin-profile div:last-child,
+    .menu-title,
+    .sidebar a span:last-child {
+        display: none;
+    }
+
+    .sidebar a {
+        justify-content: center;
+        padding: 14px 5px;
+        font-size: 18px;
+    }
+
+    .main {
+        margin-left: 65px;
+        padding: 17px 12px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .management-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-banner {
+        padding: 20px;
+    }
+
+    .welcome-banner h2 {
+        font-size: 19px;
+    }
+
+    .banner-icon {
+        font-size: 40px;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .admin-ai-section {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .admin-ai-robot {
+        border-right: none;
+        border-bottom: 2px solid #e8a0b8;
+        width: 100%;
+        padding-bottom: 15px;
+    }
+
+    .admin-ai-content h2 {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="logo">Lost<span>Found</span></div>
+
+    <div class="admin-profile">
+        <div class="profile-icon">👨‍💻</div>
+        <div>
+            <strong>Administrator</strong>
+            <small>Control Panel</small>
+        </div>
+    </div>
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="active">
+        <span>▦</span><span>Dashboard</span>
+    </a>
+
+    <a href="{{ url_for('admin_users') }}">
+        <span>👥</span><span>Manage Users</span>
+    </a>
+
+    <a href="{{ url_for('admin_products') }}">
+        <span>📦</span><span>All Products</span>
+    </a>
+
+    <a href="{{ url_for('admin_matches') }}">
+        <span>🤝</span><span>AI Matches</span>
+    </a>
+
+    <div class="menu-title">ACCOUNT</div>
+
+    <a href="{{ url_for('admin_logout') }}" class="logout">
+        <span>↪</span><span>Logout</span>
+    </a>
+
+</aside>
+
+
+<!-- MAIN -->
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Monitor and manage your Lost and Found platform.</p>
+        </div>
+
+        <div class="admin-tag">● ADMIN PANEL</div>
+    </header>
+
+
+    <!-- WELCOME -->
+
+    <section class="welcome-banner">
+        <div>
+            <h2>Welcome, Administrator! 👋</h2>
+            <p>
+                Manage users, review reports and monitor
+                AI-powered Lost and Found matches.
+            </p>
+        </div>
+
+        <div class="banner-icon">🛡️</div>
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <h2 class="section-heading">Platform Overview</h2>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon purple">👥</div>
+            <p>Total Users</p>
+            <h2>{{ total_users }}</h2>
+            <a href="{{ url_for('admin_users') }}">View Users →</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon blue">📦</div>
+            <p>Total Items</p>
+            <h2>{{ total_items }}</h2>
+            <a href="{{ url_for('admin_products') }}">View Products →</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon red">🔍</div>
+            <p>Lost Items</p>
+            <h2>{{ total_lost }}</h2>
+            <a href="{{ url_for('admin_products', category='Lost') }}">
+                View Lost →
+            </a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">🎒</div>
+            <p>Found Items</p>
+            <h2>{{ total_found }}</h2>
+            <a href="{{ url_for('admin_products', category='Found') }}">
+                View Found →
+            </a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">🤝</div>
+            <p>Total Matches</p>
+            <h2>{{ total_matches }}</h2>
+            <a href="{{ url_for('admin_matches') }}">View Matches →</a>
+        </div>
+
+    </section>
+
+
+    <!-- MANAGEMENT -->
+
+    <h2 class="section-heading">Administration</h2>
+
+    <section class="management-grid">
+
+        <a href="{{ url_for('admin_users') }}" class="management-card">
+            <div class="management-icon">👥</div>
+            <h3>User Management</h3>
+            <p>View registered users and their account information.</p>
+            <strong>Manage Users →</strong>
+        </a>
+
+        <a href="{{ url_for('admin_products') }}" class="management-card">
+            <div class="management-icon">📦</div>
+            <h3>Product Management</h3>
+            <p>Review all reported Lost and Found products.</p>
+            <strong>Manage Products →</strong>
+        </a>
+
+        <a href="{{ url_for('admin_matches') }}" class="management-card">
+            <div class="management-icon">🤝</div>
+            <h3>AI Match Management</h3>
+            <p>Review possible matches detected by the matching system.</p>
+            <strong>Review Matches →</strong>
+        </a>
+
+    </section>
+
+
+    <!-- PRIVACY -->
+
+    <section class="info-box">
+        <strong>🔒 Privacy & Verification Notice</strong>
+        <p>
+            Admin can review item reports and match records.
+            Private user conversations are not displayed.
+            Ownership verification and item handover must be
+            confirmed by the respective users.
+        </p>
+    </section>
+
+
+    <!-- AI ASSISTANT -->
+
+    <section class="admin-ai-section">
+
+        <div class="admin-ai-robot">
+            🤖
+        </div>
+
+        <div class="admin-ai-content">
+            <h2>AI Assistant</h2>
+
+            <p>
+                Get AI-powered help for managing the
+                Lost and Found system.
+            </p>
+
+            <a href="{{ url_for('ai_assistant') }}"
+               class="admin-ai-button">
+                Open AI Assistant →
+            </a>
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+        © 2026 AI Lost and Found Matcher | Admin Control Panel
+    </footer>
+
+</main>
+
+</body>
+</html>

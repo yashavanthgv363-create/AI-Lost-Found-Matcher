@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Finder Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="layout">
+<aside class="sidebar">
+    <h2>AI <span>FINDER</span></h2>
+    <a class="active" href="/dashboard">Dashboard</a>
+    <a href="/reports">Submit Report</a>
+    <a href="/matches">AI Matches</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/recent">Recent Reports</a>
+    <a href="/logout">Logout</a>
+</aside>
+
+<main class="main">
+    <header class="topbar">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Welcome, {{ session["user"]["name"] }}!</p>
+        </div>
+        <div class="avatar">{{ session["user"]["name"][0]|upper }}</div>
+    </header>
+
+    <section class="welcome">
+        <h2>Find What's Lost. Return What's Found.</h2>
+        <p>AI-powered matching for your belongings.</p>
+        <a class="btn" href="/reports">+ Create Report</a>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <h3>Total Lost Items</h3>
+            <h1>{{ lost_count }}</h1>
+        </div>
+        <div class="stat">
+            <h3>Total Found Items</h3>
+            <h1>{{ found_count }}</h1>
+        </div>
+        <div class="stat">
+            <h3>AI Matches</h3>
+            <h1>{{ match_count }}</h1>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Quick Actions</h2>
+        <div class="actions">
+            <a href="/reports">Report Lost Item</a>
+            <a href="/reports">Report Found Item</a>
+            <a href="/matches">View AI Matches</a>
+            <a href="/notifications">View Notifications</a>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>My Profile</h2>
+        <p>Name: {{ session["user"]["name"] }}</p>
+        <p>Email: {{ session["user"]["email"] }}</p>
+        <p>Phone: {{ session["user"]["phone"] }}</p>
+    </section>
+</main>
+</div>
+</body>
+</html>

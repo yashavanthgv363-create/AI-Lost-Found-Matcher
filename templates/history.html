@@ -1,0 +1,377 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="history-container">
+
+    <!-- HEADER -->
+    <div class="history-header">
+        <div>
+            <h1>📦 My Item History</h1>
+            <p>Track all your reported lost and found items.</p>
+        </div>
+    </div>
+
+    <!-- ITEM GRID -->
+    <div class="item-grid">
+
+        {% for item in items %}
+
+        <div class="item-card">
+
+            <!-- IMAGE -->
+            <div class="item-image">
+
+                <img
+                    src="{{ item_image(item) }}"
+                    alt="{{ item.name }}"
+                    onerror="this.src='https://placehold.co/600x400?text=Item+Image'"
+                >
+
+                <span class="tag {{ item.item_type|lower }}">
+                    {{ item.item_type }}
+                </span>
+
+            </div>
+
+            <!-- CONTENT -->
+            <div class="item-content">
+
+                <h3>{{ item.name }}</h3>
+
+                <p class="description">
+                    {{ item.description }}
+                </p>
+
+                <!-- DETAILS -->
+                <div class="item-details">
+
+                    <p>
+                        <span>📍 Location</span>
+                        <strong>{{ item.location }}</strong>
+                    </p>
+
+                    <p>
+                        <span>📅 Reported Date</span>
+                        <strong>{{ item.created_at }}</strong>
+                    </p>
+
+                </div>
+
+                <!-- STATUS -->
+                <div class="status-row">
+
+                    <span class="status-label">
+                        Current Status
+                    </span>
+
+                    <span class="status
+                        {% if item.status == 'Returned' %}
+                            returned
+                        {% else %}
+                            active
+                        {% endif %}">
+                        {{ item.status }}
+                    </span>
+
+                </div>
+
+                {% if item.status == 'Active' %}
+
+                <div class="history-note active-note">
+                    ⏳ Waiting for item matching and handover confirmation.
+                </div>
+
+                {% elif item.status == 'Returned' %}
+
+                <div class="history-note returned-note">
+                    ✓ Item handover completed successfully.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <!-- EMPTY HISTORY -->
+        <div class="empty-history">
+
+            <div class="empty-icon">📭</div>
+
+            <h2>No Item History</h2>
+
+            <p>You have not reported any items yet.</p>
+
+            <a href="{{ url_for('report') }}" class="report-btn">
+                + Report an Item
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* GENERAL */
+* {
+    box-sizing: border-box;
+}
+
+.history-container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px 40px;
+}
+
+/* HEADER */
+.history-header {
+    background: linear-gradient(120deg, #9f1239, #e11d48, #fb7185);
+    padding: 24px 28px;
+    border-radius: 15px;
+    color: white;
+    margin-bottom: 27px;
+    box-shadow: 0 6px 18px rgba(190, 24, 93, 0.18);
+}
+
+.history-header h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+}
+
+.history-header p {
+    margin: 0;
+    color: #ffe4e6;
+    font-size: 14px;
+}
+
+/* TWO COLUMN GRID */
+.item-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+}
+
+/* ITEM CARD */
+.item-card {
+    background: #ffffff;
+    border: 1px solid #fbcfe8;
+    border-radius: 14px;
+    overflow: hidden;
+    padding: 10px;
+    box-shadow: 0 4px 15px rgba(190, 24, 93, 0.09);
+    transition: 0.25s ease;
+}
+
+.item-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(190, 24, 93, 0.17);
+    border-color: #f472b6;
+}
+
+/* IMAGE */
+.item-image {
+    position: relative;
+}
+
+.item-image img {
+    width: 100%;
+    height: 205px;
+    object-fit: cover;
+    display: block;
+    border-radius: 10px;
+    background: #fff1f2;
+}
+
+/* LOST AND FOUND BADGES */
+.tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.tag.lost {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.tag.found {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* ITEM CONTENT */
+.item-content {
+    padding: 13px 8px 8px;
+}
+
+.item-content h3 {
+    color: #881337;
+    font-size: 19px;
+    margin: 0 0 8px;
+}
+
+.description {
+    color: #78716c;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+/* ITEM DETAILS */
+.item-details {
+    background: #fff1f2;
+    padding: 11px;
+    border-radius: 9px;
+    margin-bottom: 14px;
+}
+
+.item-details p {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 7px 0;
+    font-size: 13px;
+}
+
+.item-details p span {
+    color: #be123c;
+    font-weight: 600;
+}
+
+.item-details p strong {
+    color: #44403c;
+    overflow-wrap: anywhere;
+}
+
+/* STATUS */
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-top: 1px solid #fce7f3;
+}
+
+.status-label {
+    color: #57534e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status {
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status.active {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status.returned {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* INFORMATION NOTE */
+.history-note {
+    padding: 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+
+.active-note {
+    background: #fff1f2;
+    color: #be123c;
+    border-left: 3px solid #e11d48;
+}
+
+.returned-note {
+    background: #ecfdf5;
+    color: #047857;
+    border-left: 3px solid #10b981;
+}
+
+/* EMPTY HISTORY */
+.empty-history {
+    grid-column: 1 / -1;
+    text-align: center;
+    background: white;
+    border: 1px solid #fbcfe8;
+    border-radius: 15px;
+    padding: 40px;
+    box-shadow: 0 4px 15px rgba(190, 24, 93, 0.08);
+}
+
+.empty-icon {
+    font-size: 45px;
+}
+
+.empty-history h2 {
+    color: #be123c;
+}
+
+.empty-history p {
+    color: #78716c;
+}
+
+/* REPORT BUTTON */
+.report-btn {
+    display: inline-block;
+    background: #e11d48;
+    color: white;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.report-btn:hover {
+    background: #9f1239;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 768px) {
+
+    .item-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .history-header {
+        padding: 20px;
+    }
+
+    .history-header h1 {
+        font-size: 22px;
+    }
+
+    .item-image img {
+        height: 220px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

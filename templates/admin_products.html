@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ page_title or 'Found Items' }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f6fb;
+            color: #252b3b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        .header {
+            background: linear-gradient(135deg, #5427a8, #9360df);
+            color: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 25px #5427a833;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #eee4ff;
+        }
+
+        .back-btn {
+            background: white;
+            color: #673ab7;
+            padding: 11px 18px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* SUMMARY */
+
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 20px 24px;
+            border-radius: 13px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 15px #00000008;
+        }
+
+        .summary h2 {
+            color: #6c3db5;
+            font-size: 25px;
+        }
+
+        .summary p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* PRODUCT GRID */
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 23px;
+        }
+
+        /* PRODUCT CARD */
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 18px #17255412;
+            transition: 0.25s;
+            border: 1px solid #e9eaf2;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px #5427a822;
+        }
+
+        .image-box {
+            position: relative;
+            width: 100%;
+            height: 205px;
+            background: #eceaf5;
+            overflow: hidden;
+        }
+
+        .image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-label {
+            position: absolute;
+            top: 13px;
+            left: 13px;
+            background: #ffffffed;
+            color: #6233a7;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .card-content {
+            padding: 19px;
+        }
+
+        .product-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #29243b;
+            text-transform: capitalize;
+            overflow-wrap: anywhere;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tag {
+            padding: 6px 11px;
+            font-size: 11px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .found-tag {
+            background: #e8f7ee;
+            color: #198754;
+        }
+
+        .lost-tag {
+            background: #fff0e6;
+            color: #d46b24;
+        }
+
+        .active-tag {
+            background: #e8f0ff;
+            color: #3566bc;
+        }
+
+        .returned-tag {
+            background: #f0e9ff;
+            color: #7445b8;
+        }
+
+        .details {
+            border-top: 1px solid #eeeeF4;
+            padding-top: 13px;
+        }
+
+        .detail-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 11px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .detail-label {
+            min-width: 75px;
+            font-weight: 700;
+            color: #777;
+        }
+
+        .detail-value {
+            color: #343247;
+            overflow-wrap: anywhere;
+        }
+
+        .product-id {
+            background: #f5f2fb;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 14px;
+            color: #7144b3;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* EMPTY */
+
+        .empty {
+            grid-column: 1 / -1;
+            background: white;
+            text-align: center;
+            padding: 55px 20px;
+            border-radius: 15px;
+            color: #777;
+        }
+
+        .empty h2 {
+            color: #59339a;
+            margin-bottom: 10px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 950px) {
+            .products-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .summary {
+                padding: 16px;
+            }
+
+            .image-box {
+                height: 220px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="header-top">
+
+            <div>
+                <h1>📦 {{ page_title or (category|title ~ ' Items') }}</h1>
+                <p>Manage and view all reported products.</p>
+            </div>
+
+            <a class="back-btn"
+               href="{{ url_for('admin_dashboard') }}">
+                ← Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- SUMMARY -->
+
+    <div class="summary">
+
+        <div>
+            <p>Total Products</p>
+            <h2>{{ products|length }}</h2>
+        </div>
+
+        <div>
+            <span style="font-size:35px;">🛍️</span>
+        </div>
+
+    </div>
+
+    <!-- PRODUCTS -->
+
+    <div class="products-grid">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <div class="image-box">
+
+                <img
+                    src="{{ item_image(product) }}"
+                    alt="{{ product.name }}"
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='https://placehold.co/600x400/eceaf5/673ab7?text=Product+Image';"
+                >
+
+                <span class="image-label">
+                    {{ product.item_type }}
+                </span>
+
+            </div>
+
+            <div class="card-content">
+
+                <h3 class="product-title">
+                    {{ product.name }}
+                </h3>
+
+                <div class="tags">
+
+                    {% if product.item_type == 'Found' %}
+                        <span class="tag found-tag">Found Item</span>
+                    {% else %}
+                        <span class="tag lost-tag">Lost Item</span>
+                    {% endif %}
+
+                    {% if product.status == 'Active' %}
+                        <span class="tag active-tag">● Active</span>
+                    {% else %}
+                        <span class="tag returned-tag">● {{ product.status }}</span>
+                    {% endif %}
+
+                </div>
+
+                <div class="details">
+
+                    <div class="detail-row">
+                        <span class="detail-label">Description</span>
+                        <span class="detail-value">
+                            {{ product.description or 'Not provided' }}
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Location</span>
+                        <span class="detail-value">
+                            📍 {{ product.location or 'Not provided' }}
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Owner</span>
+                        <span class="detail-value">
+                            {{ product.owner_name or 'Unknown' }}
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Email</span>
+                        <span class="detail-value">
+                            {{ product.owner_email or 'Not available' }}
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="product-id">
+                    PRODUCT ID: #{{ product.id }}
+                </div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            <h2>📭 No Products Found</h2>
+            <p>There are no products in this category yet.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,661 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Matching Results{% endblock %}
+
+{% block content %}
+
+<section class="matches-header">
+    <div>
+        <span class="header-tag">AI POWERED SYSTEM</span>
+        <h1>AI Matching Results</h1>
+        <p>Intelligent Lost and Found Matching System</p>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+</section>
+
+<div class="matches-container">
+
+{% for match in matching_items %}
+
+<div class="match-card">
+
+    <div class="match-heading">
+        <span class="match-type">LOST ↔ FOUND MATCH</span>
+        <div class="match-score">
+            {{ match.score }}% Match
+        </div>
+    </div>
+
+    <div class="match-items">
+
+        <!-- LOST ITEM -->
+
+        <div class="match-item lost-item">
+
+            <span class="item-type lost-label">LOST ITEM</span>
+
+            <img
+                src="{{ item_image(match.lost) }}"
+                alt="{{ match.lost.name }}"
+                class="match-image"
+                onerror="this.onerror=null;this.src='https://placehold.co/500x350?text=Image+Unavailable';"
+            >
+
+            <h3>{{ match.lost.name }}</h3>
+
+            <p>
+                <strong>Description</strong>
+                <span>{{ match.lost.description or 'No description available' }}</span>
+            </p>
+
+            <p>
+                <strong>Location</strong>
+                <span>{{ match.lost.location or 'Not specified' }}</span>
+            </p>
+
+            <p>
+                <strong>Owner</strong>
+                <span>{{ match.lost_owner }}</span>
+            </p>
+
+        </div>
+
+        <div class="match-arrow">⇄</div>
+
+        <!-- FOUND ITEM -->
+
+        <div class="match-item found-item">
+
+            <span class="item-type found-label">FOUND ITEM</span>
+
+            <img
+                src="{{ item_image(match.found) }}"
+                alt="{{ match.found.name }}"
+                class="match-image"
+                onerror="this.onerror=null;this.src='https://placehold.co/500x350?text=Image+Unavailable';"
+            >
+
+            <h3>{{ match.found.name }}</h3>
+
+            <p>
+                <strong>Description</strong>
+                <span>{{ match.found.description or 'No description available' }}</span>
+            </p>
+
+            <p>
+                <strong>Location</strong>
+                <span>{{ match.found.location or 'Not specified' }}</span>
+            </p>
+
+            <p>
+                <strong>Finder</strong>
+                <span>{{ match.found_owner }}</span>
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- PICKUP LOCATION -->
+
+    <!-- PICKUP LOCATION -->
+
+<div class="route-section">
+
+    <h3>📍 Found Item GPS Location</h3>
+
+    <p>
+        <strong>Found at:</strong>
+        {{ match.found.location or 'Location not specified' }}
+    </p>
+
+    {% if match.found.latitude is not none and match.found.longitude is not none %}
+
+    <div class="gps-route-card"
+         data-lat="{{ match.found.latitude }}"
+         data-lon="{{ match.found.longitude }}">
+
+        <p class="gps-status">
+            Found GPS coordinates are available.
+        </p>
+
+        <button type="button" class="route-btn get-user-route">
+            📍 Use My Current Location
+        </button>
+
+        <p class="distance-result">
+            Distance will appear here.
+        </p>
+
+        <a class="route-btn directions-link"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="display:none;">
+            🗺️ Open Google Maps Route
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <p>
+        GPS coordinates are not available for this report.
+        New Found reports must capture GPS location.
+    </p>
+
+    {% endif %}
+
+</div>
+
+    <!-- REWARD DETAILS -->
+
+    <div class="reward-section">
+
+        <h3>🎁 Reward Details</h3>
+
+        {% if match.lost.reward_type == 'fixed' and match.lost.reward_amount %}
+
+            <div class="reward-fixed">
+                Fixed Reward: ₹{{ match.lost.reward_amount }}
+            </div>
+
+        {% elif match.lost.reward_type == 'finder_request' %}
+
+            <div class="reward-request">
+                Finder can request a reward through Private Discussion.
+            </div>
+
+        {% else %}
+
+            <div class="reward-none">
+                No reward has been offered.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- PRIVATE DISCUSSION -->
+
+    <div class="contact-section">
+
+        <h3>💬 Contact & Private Discussion</h3>
+
+        <p>
+            Lost Owner: <strong>{{ match.lost_owner }}</strong>
+        </p>
+
+        <p>
+            Finder: <strong>{{ match.found_owner }}</strong>
+        </p>
+
+        {% if match.same_user %}
+
+            <div class="same-user-message">
+                Both reports belong to the same account.
+                Private discussion is available only between different users.
+            </div>
+
+        {% else %}
+
+            <a
+                href="{{ url_for('chat', conversation_id=match.conversation_id) }}"
+                class="chat-btn"
+            >
+                ✉ Start Private Discussion
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="no-matches">
+
+    <div class="empty-icon">🔍</div>
+
+    <h2>No Matches Found</h2>
+
+    <p>
+        No matching Lost and Found reports are available for your account.
+    </p>
+
+    <a href="{{ url_for('report') }}" class="back-btn">
+        + Report an Item
+    </a>
+
+</div>
+
+{% endfor %}
+
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+
+        const a =
+            Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) *
+            Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
+
+        return R * 2 * Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
+        );
+    }
+
+    document.querySelectorAll(".get-user-route").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const card = button.closest(".gps-route-card");
+
+            const foundLat = parseFloat(card.dataset.lat);
+            const foundLon = parseFloat(card.dataset.lon);
+
+            const status = card.querySelector(".gps-status");
+            const distanceText = card.querySelector(".distance-result");
+            const directions = card.querySelector(".directions-link");
+
+            if (!navigator.geolocation) {
+                status.textContent = "GPS is not supported.";
+                return;
+            }
+
+            status.textContent = "Getting your current location...";
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (position) {
+
+                    const userLat = position.coords.latitude;
+                    const userLon = position.coords.longitude;
+
+                    const distance = calculateDistance(
+                        userLat, userLon, foundLat, foundLon
+                    );
+
+                    distanceText.textContent =
+                        "📏 Straight-line distance: " +
+                        distance.toFixed(2) + " KM";
+
+                    const routeURL =
+                        "https://www.google.com/maps/dir/?api=1" +
+                        "&origin=" + userLat + "," + userLon +
+                        "&destination=" + foundLat + "," + foundLon +
+                        "&travelmode=driving";
+
+                    directions.href = routeURL;
+                    directions.style.display = "inline-block";
+
+                    status.textContent =
+                        "✓ Current and Found locations captured.";
+
+                },
+
+                function () {
+                    status.textContent =
+                        "Please allow browser location permission.";
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+            );
+        });
+    });
+});
+</script>
+
+<style>
+
+.matches-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.header-tag {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #eaf1ff;
+    color: #1769e0;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.matches-header h1 {
+    color: #222;
+    margin: 10px 0 5px;
+    font-size: 30px;
+}
+
+.matches-header p {
+    color: #777;
+    margin: 0;
+}
+
+.back-btn,
+.chat-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    background: #1769e0;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.back-btn:hover,
+.chat-btn:hover,
+.route-btn:hover {
+    opacity: 0.85;
+    transform: translateY(-2px);
+}
+
+.matches-container {
+    display: grid;
+    gap: 25px;
+}
+
+.match-card {
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    border: 1px solid #eaeaea;
+}
+
+.match-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.match-type {
+    display: inline-block;
+    background: #eaf1ff;
+    color: #1769e0;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.match-score {
+    font-size: 22px;
+    font-weight: 800;
+    color: #16804a;
+}
+
+.match-items {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.match-item {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 12px;
+    background: #fafafa;
+    border: 1px solid #eee;
+}
+
+.lost-item {
+    border-top: 4px solid #e74c3c;
+}
+
+.found-item {
+    border-top: 4px solid #16a36a;
+}
+
+.item-type {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.lost-label {
+    background: #ffe8e6;
+    color: #d9362b;
+}
+
+.found-label {
+    background: #e1f7eb;
+    color: #16804a;
+}
+
+.match-image {
+    width: 100%;
+    height: 210px;
+    object-fit: contain;
+    background: #f1f3f6;
+    border-radius: 10px;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+.match-item h3 {
+    color: #222;
+    margin: 13px 0;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.match-item p {
+    color: #666;
+    line-height: 1.5;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.match-item p strong {
+    display: block;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.match-item p span {
+    display: block;
+}
+
+.match-arrow {
+    font-size: 35px;
+    font-weight: bold;
+    color: #1769e0;
+    align-self: center;
+}
+
+.route-section {
+    margin-top: 22px;
+    padding: 18px;
+    background: #edf5ff;
+    border: 1px solid #c9ddff;
+    border-radius: 12px;
+}
+
+.route-section h3 {
+    color: #1769e0;
+    margin-top: 0;
+}
+
+.route-section p {
+    color: #555;
+}
+
+.map-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.route-btn {
+    display: inline-block;
+    padding: 11px 17px;
+    background: #1769e0;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.directions-btn {
+    background: #16804a;
+}
+
+.reward-section {
+    margin-top: 20px;
+    padding: 18px;
+    background: #fff8e8;
+    border: 1px solid #f0dfb6;
+    border-radius: 12px;
+}
+
+.reward-section h3 {
+    color: #8a6112;
+    margin-top: 0;
+}
+
+.reward-fixed,
+.reward-request,
+.reward-none {
+    background: white;
+    padding: 14px;
+    border-radius: 8px;
+}
+
+.reward-fixed {
+    color: #16804a;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.reward-request {
+    color: #1769e0;
+}
+
+.reward-none {
+    color: #777;
+}
+
+.contact-section {
+    margin-top: 20px;
+    padding: 18px;
+    background: #f5f8ff;
+    border: 1px solid #e1eaff;
+    border-radius: 12px;
+}
+
+.contact-section h3 {
+    color: #1769e0;
+    margin-top: 0;
+}
+
+.contact-section p {
+    color: #555;
+}
+
+.chat-btn {
+    background: #16804a;
+    margin-top: 8px;
+}
+
+.same-user-message {
+    padding: 13px;
+    background: #fff7e6;
+    color: #805b18;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.no-matches {
+    text-align: center;
+    padding: 45px 20px;
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #eee;
+}
+
+.empty-icon {
+    font-size: 45px;
+}
+
+.no-matches h2 {
+    color: #1769e0;
+}
+
+.no-matches p {
+    color: #777;
+    margin-bottom: 20px;
+}
+
+@media(max-width: 700px) {
+
+    .matches-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .match-items {
+        grid-template-columns: 1fr;
+    }
+
+    .match-arrow {
+        text-align: center;
+        transform: rotate(90deg);
+    }
+
+    .match-card {
+        padding: 14px;
+    }
+
+    .match-image {
+        height: 190px;
+    }
+
+    .map-buttons {
+        flex-direction: column;
+    }
+
+    .route-btn {
+        text-align: center;
+    }
+
+}
+
+</style>
+
+{% endblock %}

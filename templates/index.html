@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report Lost or Found Item</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>AI Lost & Found Matcher</h2>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('matches') }}">AI Matches</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h1>Report Your Product</h1>
+    <p>Enter product details. Photo upload is optional.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="report-grid">
+
+        <section class="report-card">
+            <h2>Report Lost Item</h2>
+
+            <form action="{{ url_for('lost') }}" method="POST"
+                  enctype="multipart/form-data">
+
+                <label>Product Name</label>
+                <input type="text" name="item"
+                       placeholder="Example: Blue Bag" required>
+
+                <label>Description</label>
+                <textarea name="description"
+                          placeholder="Describe the product"
+                          required></textarea>
+
+                <label>Lost Location</label>
+                <input type="text" name="location"
+                       placeholder="Example: College Library" required>
+
+                <label>Upload Photo (Optional)</label>
+                <input type="file" name="image"
+                       accept="image/png,image/jpeg,image/webp">
+
+                <button type="submit">Submit Lost Item</button>
+            </form>
+        </section>
+
+        <section class="report-card">
+            <h2>Report Found Item</h2>
+
+            <form action="{{ url_for('found') }}" method="POST"
+                  enctype="multipart/form-data">
+
+                <label>Product Name</label>
+                <input type="text" name="item"
+                       placeholder="Example: Blue Bag" required>
+
+                <label>Description</label>
+                <textarea name="description"
+                          placeholder="Describe the product"
+                          required></textarea>
+
+                <label>Found Location</label>
+                <input type="text" name="location"
+                       placeholder="Example: College Library" required>
+
+                <label>Pickup Location</label>
+                <input type="text" name="pickup_location"
+                       placeholder="Where can the owner collect it?">
+
+                <label>Upload Photo (Optional)</label>
+                <input type="file" name="image"
+                       accept="image/png,image/jpeg,image/webp">
+
+                <button type="submit">Submit Found Item</button>
+            </form>
+        </section>
+
+    </div>
+</main>
+</body>
+</html>
